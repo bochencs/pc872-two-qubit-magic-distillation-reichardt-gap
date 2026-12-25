@@ -1,0 +1,27 @@
+=== Suite 1: Theorem 1 — Genuine 2-Copy Distillation of rho_A(s) Without 1-Copy Exit ===
+  [OK] Exact 4x4 operator identity (4*rho_A(1) - I_4)^2 == (3/4)*I_4 verified over Q(i).
+  [OK] Exact STAB_2 threshold s in [0, 2/3] verified (60 vertices <= 2; 18-vertex barycenter == rho_A(2/3)).
+  [OK] All 30 canonical 1-copy (2 -> 1) reductions satisfy max ||b||_1 == s <= 1 across s in [0, 1].
+  [OK] 16x16 Q(i) matrix verification of U_CT (19/20 -> 3325/2839 > 3/sqrt(7), 1 -> 9/7) and U_CH (17/20 -> 1938/1889 > 1).
+=== Suite 2: Theorem 2 — Planar Clifford-Pairing S_pair & [[2k,1]] Chain on Reichardt Cl_5 Ray ===
+  [OK] 16x16 Q(i) matrix verification of U_Spair: b = (2u/(1+u^2), 0, 4u^2/(1+u^2)), gap = (3u-1)(u+1)/(1+u^2).
+  [OK] Linear-chain [[2k,1]] amplification law z_k(u) = 2u^2(1-u^(k-1))/(1-u) + u^k verified with z_k(1/3) == 1/3.
+=== Suite 3: Theorem 3 — Gate-Level Decoder Verification, Derandomization, and DistillsT Convergence ===
+  [OK] Symbolic Pauli conjugation verified for U_CT (15g), U_CH (22g), U_Spair (25g), and U_BK5 (22g).
+  [OK] 32x32 Q(i) matrix check of U_BK5 at mu=2/5: p_succ=173/2000, mu_out=1808/4325.
+  [OK] Multilinear pigeonhole derandomization verified over all 3^5 = 243 deterministic assignments.
+  [OK] End-to-end DistillsT convergence for rho_A(17/20) via U_CH: 13 parity rounds + 8 BK rounds -> 1 - F < 10^-12.
+  [OK] End-to-end DistillsT convergence for rho_R(17/10) via U_Spair: 13 parity rounds + 8 BK rounds -> 1 - F < 10^-12.
+=== Suite 4: Cone-Duality Construction Engine — 91,800 [[4,1]] & 21,420 [[4,2]] Classification ===
+  [OK] Exhaustive 21,420 signed [[4, 2]] codes verified: max 5-anticommuting logical sum == 5/3.
+  [OK] Exhaustive 91,800 [[4, 1]] codes verified; exact 6 partial-trace witness shapes isolated (minimal shape (2; 2, 1^8) -> rho_A(s)).
+  [OK] All 7 Reichardt (2009) Table-1 states verified with exact rational arithmetic.
+=== Suite 5: 7 Adversarial Negative Tamper Controls ===
+  [CONTROL 1 PASS] Sub-threshold s = 197/300 < 2/3 correctly fails STAB_2 separation.
+  [CONTROL 2 PASS] Super-unit s = 21/20 > 1 correctly fails 1-copy STAB_1 containment.
+  [CONTROL 3 PASS] Syndrome-tampered U_CT at s = 19/20 collapses inside STAB_1 (rejected).
+  [CONTROL 4 PASS] Syndrome-tampered U_Spair at t = 17/10 collapses inside STAB_1 (rejected).
+  [CONTROL 5 PASS] Critical boundary t = 5/3 yields exact unit norm 1 under S_pair (strict exit rejected).
+  [CONTROL 6 PASS] Gate-tampered U_BK5 immediately fails stabilizer conjugation check.
+  [CONTROL 7 PASS] Octahedron boundary x = 1/2 is fixed under dual-parity map g(1/2) == 1/2 (amplification rejected).
+ALL 5 VERIFICATION SUITES AND 7 NEGATIVE TAMPER CONTROLS PASSED.

@@ -1,0 +1,183 @@
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2.5em}
+\hypersetup{
+  pdftitle={Genuine Two-Qubit Magic-State Distillation Beyond One-Copy Reductions and Deterministic DistillsT Universality},
+  pdfauthor={Bo Chen},
+  pdfcreator={},
+  pdfproducer={}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\STAB}{\mathrm{STAB}}
+\newcommand{\PSD}{\mathrm{PSD}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RePart}{\operatorname{Re}}
+
+\title{\textbf{Genuine Two-Qubit Magic-State Distillation Beyond One-Copy Reductions and Deterministic Machine-Verified \texttt{DistillsT} Universality}}
+\author{Bo Chen\\University of Hong Kong}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the magic-state model of fault-tolerant quantum computation (Bravyi and Kitaev, 2005), Reichardt (2009) proved that mixed-state two-qubit distillation cannot always begin with a single-copy ($2 \to 1$) stabilizer reduction, constructing seven two-qubit mixed states outside $\STAB_2$ whose one-copy reductions all lie inside the single-qubit stabilizer octahedron $\STAB_1$, and posed the open problem of whether any two-qubit magic-state distillation protocol exists that cannot start with reduction to a one-qubit state. Using partial-trace Farkas cone duality across all $91{,}800$ signed $\mathrm{[[4,1]]}$ stabilizer reductions, we construct an explicit full-rank two-qubit family $\rho_A(s)$ ($s \in [0,1]$, eigenvalues $(2 \pm \sqrt{3}\,s)/8$) satisfying $\rho_A(s) \in \STAB_2 \iff s \in [0, 2/3]$, for which \emph{every} adaptive post-selected one-copy stabilizer reduction (with arbitrary ancillas) lands inside $\STAB_1$ with $\ell_1$-Bloch norm at most $s \le 1$, whereas two-copy $\mathrm{[[4,1,2]]}$ decoders $U_{\mathcal{C}_T}$ ($15$ gates) and $U_{\mathcal{C}_H}$ ($22$ gates) extract single-qubit magic states directly into the Bravyi--Kitaev $\mathrm{[[5,1,3]]}$ basin ($s > s_T \approx 0.93499$) and planar universal distillation region ($s \in (2\sqrt{2}-2, 1]$), resolving Reichardt's 2009 open problem and the Official Entry Point of \texttt{PC-872}. Second, on Reichardt's $\mathrm{Cl}_5$-isotropic ray $\rho_{\mathrm{R}}(t) = \frac{1}{4}\bigl(I_4 + \frac{t}{5}\sum_{a=1}^5 P_a\bigr)$, where one-copy reductions leave $t \in (5/3, 5/\sqrt{7}]$ trapped inside the unsolved single-qubit $T$-direction gap, an explicit $25$-gate Clifford-pairing $\mathrm{[[4,1,2]]}$ decoder $U_{S_{\mathrm{pair}}}$ achieves planar distillation across the entire interval $t \in (5/3, \sqrt{5}]$, complemented by an all-$k$ $\mathrm{[[2k,1]]}$ linear-chain amplification family. Third, we prove deterministic multilinear pigeonhole derandomization and four-qubit dual-parity crossover directly into $\mathrm{[[5,1,3]]}$ for the official deterministic predicate \texttt{PC000872.DistillsT}, supported by a standalone Python~3 verifier and a Lean~4.35.0 formalization (\texttt{lean/PC872.lean}).
+\end{abstract}
+
+\section{Problem Formulation and Main Results}
+
+\subsection{Stabilizer Operations and Deterministic \texttt{DistillsT}}
+
+In the magic-state model introduced by Bravyi and Kitaev~\cite{BK05}, computational-basis ancillas $|0\rangle$, Clifford unitaries $U \in \mathcal{C}_n$, projective Pauli measurements, classical feed-forward, and positive-probability post-selection are ideal, while non-Clifford computational power is supplied through copies of a fixed noisy $k$-qubit state $\rho \notin \STAB_k$, where $\STAB_k$ is the convex hull of all pure $k$-qubit stabilizer states. By the Gottesman--Knill theorem~\cite{Got99,AG04}, $\rho \in \STAB_k$ yields only classically simulable circuits, whereas preparing single-qubit states arbitrarily close to the pure magic state
+\[
+  |T\rangle\langle T| = \rho_{\mathrm{Bloch}}\!\left(\frac{1}{\sqrt{3}}, \frac{1}{\sqrt{3}}, \frac{1}{\sqrt{3}}\right) = \frac{1}{2}\left(I_2 + \frac{X + Y + Z}{\sqrt{3}}\right)
+\]
+promotes ideal stabilizer circuits to universal quantum computation ($\mathsf{BQP}$)~\cite{BK05,Rei05,Rei09}.
+
+For single-qubit states $\rho(x,y,z) = \frac{1}{2}(I_2 + xX + yY + zZ)$ ($x^2+y^2+z^2 \le 1$), $\STAB_1$ is the octahedron $|x|+|y|+|z| \le 1$. Bravyi and Kitaev~\cite{BK05} proved $\mathrm{[[5,1,3]]}$ distillation for $|x|+|y|+|z| > 3/\sqrt{7} \approx 1.13389$, and Reichardt~\cite{Rei05,Rei09} proved planar distillation whenever $\max(|x|+|z|, |x|+|y|, |y|+|z|) > 1$. Fixed-block bounds near $\STAB_1$ were established by Campbell and Browne~\cite{CB09,CB10} and Sethi~\cite{Set26}, while asymptotic multi-qubit bound magic in the PPT Pauli hull $\mathcal{B}_k \setminus \STAB_k$ was established for $k \ge 3$ by Kitzinger, Eisert, and Kunjwal~\cite{KEK26} (see also~\cite{Eri26,MH21,dSZ26,Luo26}), whereas $\mathcal{B}_1 = \STAB_1$ and $\mathcal{B}_2 = \STAB_2$; asymptotic bound magic for $k \in \{1, 2\}$ qubits remains open.
+
+For $k = 2$ qubits, Reichardt~\cite[Theorem~5 and \S\S1.2, 5.4]{Rei09} constructed seven mixed states $\rho_1,\dots,\rho_7 \notin \STAB_2$ whose one-copy ($2 \to 1$) stabilizer reductions all lie in $\STAB_1$ (and verified that two copies also fail on $\rho_1,\dots,\rho_7$), posing the open problem of whether any two-qubit distillation protocol exists that cannot start with reduction to a one-qubit state. Correspondingly, the Official Entry Point of \texttt{PC-872} (\texttt{PC-000872}) asks whether an explicit two-qubit state outside $\STAB_2$ admits a finite stabilizer-code distillation protocol. Moreover, on Reichardt's $\mathrm{Cl}_5$-isotropic ray $\rho_{\mathrm{R}}(t) = \frac{1}{4}\bigl(I_4 + \frac{t}{5}\sum_{a=1}^5 P_a\bigr)$ ($0 \le t \le \sqrt{5}$), every $2 \to 1$ reduction outputs $(\pm t/5, \pm t/5, \pm t/5)$, leaving $t \in (5/3, 5/\sqrt{7}]$ inside the unsolved single-qubit $T$-direction region $1 < |x|+|y|+|z| \le 3/\sqrt{7}$.
+
+In the formal Lean~4 specification \texttt{PC000872}, an $n$-wire unitary $U \in \mathbb{C}^{2^n \times 2^n}$ satisfies \texttt{IsClifford} if $U^\dagger U = UU^\dagger = I_{2^n}$ and conjugation by $U$ maps every $n$-qubit Pauli string $P_\ell$ to $\pm P_{\ell'}$. Given $\rho \in \mathbb{C}^{2 \times 2}$, \texttt{inputState} prepares $\rho^{\otimes N} \otimes |0^a\rangle\langle 0^a|$ on $N+a$ wires ($N = c+1$), and \texttt{branchOutput} extracts wire~$0$ after post-selecting $|0^{c+a}\rangle$ on wires $1,\dots,c+a$:
+\[
+  \sigma = \mathrm{branchOutput}(c, a, \rho, U) := \bigl(\langle \cdot_0, 0^{c+a} | \, U (\rho^{\otimes (c+1)} \otimes |0^a\rangle\langle 0^a|) U^\dagger \, | \cdot_0, 0^{c+a}\rangle\bigr).
+\]
+The predicate \texttt{PC000872.DistillsT} holds if for every $\varepsilon > 0$ there exist $c, a \in \mathbb{N}$ and a \emph{single deterministic} Clifford $U$ on $c+1+a$ wires such that $p := \RePart\Tr(\sigma) > 0$ and $(1-\varepsilon)p < \RePart\Tr(|T\rangle\langle T|\sigma)$. For two-qubit states $\rho_2 \in \mathbb{C}^{4\times 4}$, \texttt{inputState2Qubit}, \texttt{branchOutput2Qubit}, and \texttt{DistillsT2Qubit} are defined analogously on $2(c+1)+a$ wires.
+
+\subsection{Statement of Main Results}
+
+Because the general single-qubit $T$-direction conjecture (\texttt{singleQubitDistillability}) remains open, this paper presents a partial result toward \texttt{PC-872} that completely resolves its Official Entry Point and Reichardt's 2009 two-qubit open problem.
+
+\begin{theorem}[Genuine Two-Qubit Distillation Without Non-Stabilizer One-Copy Reductions]\label{thm:rhoA}
+For $s \in [0, 1]$, define the two-qubit Hermitian operator
+\begin{equation}\label{eq:rhoA}
+  \rho_A(s) := \frac{1}{4}\left(I_4 + \frac{s}{2}\,ZY + \frac{s}{4}\bigl(IZ + ZZ + XI - YI - IX + ZX - XY - YY\bigr)\right).
+\end{equation}
+\begin{enumerate}
+  \item[(a)] \textbf{Spectrum and Positivity:} $\Delta_A := 4\rho_A(1) - I_4$ satisfies $\Delta_A^2 = \frac{3}{4} I_4$. Hence $\rho_A(s)$ has eigenvalues $\frac{2 \pm \sqrt{3}\,s}{8}$ (multiplicity $2$ each), admits an explicit Hermitian factorization $\rho_A(s) = B_A(s)^\dagger B_A(s)$, and is strictly positive definite on $[0, 1]$.
+  \item[(b)] \textbf{Sharp $\STAB_2$ Threshold:} For $W_A := 4\Delta_A$, all $60$ pure two-qubit stabilizer states satisfy $\langle\psi|W_A|\psi\rangle \le 2$, with equality on $18$ vertices whose uniform barycenter is $\rho_A(2/3)$. Since $\Tr(W_A \rho_A(s)) = 3s$, $\rho_A(s) \in \STAB_2 \iff 0 \le s \le 2/3$.
+  \item[(c)] \textbf{Failure of All One-Copy ($2 \to 1$) Reductions:} Every adaptive post-selected one-copy stabilizer reduction of $\rho_A(s)$ to one qubit (with arbitrary $|0\rangle$ ancillas) outputs a state in $\STAB_1$ with $\ell_1$-Bloch norm at most $s \le 1$ (strictly inside $\mathrm{int}(\STAB_1)$ for $s \in (2/3, 1)$).
+  \item[(d)] \textbf{Two-Copy $\mathrm{[[4,1,2]]}$ Extraction and Universality:}
+    \begin{itemize}
+      \item Under the $15$-gate decoder $U_{\mathcal{C}_T}$ for $S_{\mathcal{C}_T} = \langle -Z_0 Z_2, +Z_1 Z_3, -X_0 X_2\rangle$, $\rho_A(s)^{\otimes 2}$ succeeds with probability $p_{\mathcal{C}_T}(s) = \frac{8-s^2}{64}$ and outputs Bloch coordinates of magnitudes $\bigl(\frac{3s^2}{8-s^2}, \frac{2s^2}{8-s^2}, \frac{4s}{8-s^2}\bigr)$ with $\ell_1$-norm $\frac{4s+5s^2}{8-s^2}$, exiting $\STAB_1$ for $s > \frac{\sqrt{13}-1}{3} \approx 0.86852$ and exceeding $3/\sqrt{7}$ in a single two-copy step for $s \in (s_T, 1]$ ($s_T = \frac{2(\sqrt{30\sqrt{7}+25}-\sqrt{7})}{5\sqrt{7}+3} \approx 0.93499$; e.g.\ $\frac{3325}{2839} > \frac{3}{\sqrt{7}}$ at $s = \frac{19}{20}$).
+      \item Under the $22$-gate planar decoder $U_{\mathcal{C}_H}$ for $S_{\mathcal{C}_H} = \langle -Z_0 Z_2, -X_0 Z_1 X_2 Z_3, -Y_1 Y_3\rangle$, $\rho_A(s)^{\otimes 2}$ succeeds with probability $p_{\mathcal{C}_H}(s) = \frac{4+s^2}{32}$ and outputs $\vec{b}_{\mathcal{C}_H}(s) = \bigl(\frac{4s}{4+s^2}, 0, \frac{2s^2}{4+s^2}\bigr)$, satisfying $|b_X|+|b_Z| > 1$ and \texttt{DistillsT2Qubit} across $s \in (2\sqrt{2}-2, 1]$.
+    \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Distillation Above $t = 5/3$ on Reichardt's $\mathrm{Cl}_5$ Ray]\label{thm:cl5}
+Let $(P_1,P_2,P_3,P_4,P_5) = (XI, YI, ZX, ZY, ZZ)$ and $\rho_{\mathrm{R}}(t) = \frac{1}{4}\bigl(I_4 + u \sum_{a=1}^5 P_a\bigr)$ with $u = t/5 \in [0, 1/\sqrt{5}]$.
+\begin{enumerate}
+  \item[(a)] Setting $T_a := P_a \otimes P_a$, the $25$-gate $\mathrm{[[4,1,2]]}$ decoder $U_{S_{\mathrm{pair}}}$ for $S_{\mathrm{pair}} = \langle T_1 T_2, T_1 T_3, T_1 T_4\rangle$ succeeds on $\rho_{\mathrm{R}}(5u)^{\otimes 2}$ with probability $\frac{1+u^2}{8}$ and outputs $\vec{b}_{S_{\mathrm{pair}}}(u) = \bigl(\frac{2u}{1+u^2}, 0, \frac{4u^2}{1+u^2}\bigr)$ with $|b_X|+|b_Z| - 1 = \frac{(3u-1)(u+1)}{1+u^2} > 0$, establishing \texttt{DistillsT2Qubit} for all $t \in (5/3, \sqrt{5}]$.
+  \item[(b)] For every $k \ge 1$, an explicit rank-$(2k-1)$ stabilizer code on $2k$ qubits with success probability $2^{-(2k-1)}$ maps $\rho_{\mathrm{R}}(5u)^{\otimes k}$ to coordinate magnitudes $(u, u, z_k(u))$ satisfying $z_1(u) = u$, $z_k(u) = 2u^2 + u z_{k-1}(u) = \frac{2u^2(1-u^{k-1})}{1-u} + u^k$, and $z_k(1/3) = 1/3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Deterministic Derandomization and Dual-Parity Crossover]\label{thm:derand}
+\begin{enumerate}
+  \item[(a)] If $\rho = B^\dagger B$, every deterministic \texttt{branchOutput} $\sigma$ satisfies $0 \le \RePart\Tr(|T\rangle\langle T|\sigma) \le \RePart\Tr(\sigma)$, multi-stage deterministic reductions compose via block-parallel wire permutations, and any finite Clifford twirl $\bar{\rho} = \frac{1}{M}\sum_{g=1}^M C_g \rho C_g^\dagger$ satisfying \texttt{DistillsT} derandomizes via multilinearity of \texttt{inputState} into a single deterministic Clifford unitary witnessing \texttt{DistillsT} on $\rho$.
+  \item[(b)] Iterating the four-qubit dual-parity map $g(x) = \frac{x^2(3+x^2)}{1+2x^2+2x^4}$ from any $x_0 \in (1/2, 1]$ crosses $x_r > 3/5$ in finitely many steps ($2x_r > 6/5 > 3/\sqrt{7}$), directly entering the five-qubit $\mathrm{[[5,1,3]]}$ quadratic convergence basin $f_{\mathrm{BK}}(\mu) = \frac{10\mu^3 - 6\mu^5}{1 + 15\mu^4} \to \frac{1}{\sqrt{3}}$. Consequently, \texttt{PC000872.DistillsT} holds whenever $|x|+|y|+|z| > 3/\sqrt{7}$ or $\max(|x|+|z|, |x|+|y|, |y|+|z|) > 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Partial-Trace Cone-Duality Classification]\label{prop:cone}
+Across all $91{,}800$ signed $\mathrm{[[4,1]]}$ reductions on $\rho_{\mathrm{R}}(5/3)^{\otimes 2}$, $\max \|\vec{b}\|_1 = 1$, and across all $21{,}420$ signed $\mathrm{[[4,2]]}$ reductions, the maximum $5$-anticommuting logical sum is $5/3$. Partial-tracing all $\dim_{\mathbb{F}_2}\pi_B(S) = 3$ witnesses against $\rho_{\mathrm{R}}(5/3)$ yields exactly six Clifford-invariant shapes ($7{,}360$ operators), whose minimal-trace shape $(2; 2, 1^8)$ has double negative eigenvalue $2 - 2\sqrt{3} < 0$, lies outside $\mathcal{W}_2 + \PSD_4$, and constructively yields $\rho_A(s)$.
+\end{proposition}
+
+\section{Partial-Trace Cone Duality and Proof of Theorem~\ref{thm:rhoA}}
+
+\subsection{Ancilla Elimination and Cone Duality}
+
+By Gottesman--Knill stabilizer tracking on ancillas initialized in $S_{\mathrm{anc}} = \langle Z_{k+1},\dots,Z_{k+m}\rangle$~\cite[Lemma~1]{Rei09}, any post-selected Pauli measurement commuting with $S_{\mathrm{anc}}$ reduces to a system Pauli measurement, while any measurement anticommuting with $Z_j$ ($j > k$) conjugates via a $|0\rangle_j$-controlled Pauli gate to a rescaled ancilla re-initialization $|+\rangle_j$. Inductively eliminating all ancillas reduces every one-copy $2 \to 1$ branch to one of the $30$ canonical single-Pauli projections $\Pi_S = \frac{1}{2}(I_4 + \varepsilon P)$ ($P \in \mathcal{P}_2^+ \setminus \{I_4\}$, $\varepsilon \in \{\pm 1\}$). If $\{Q_j, R_j\}_{j=1}^3$ are the three coset pairs commuting with $P$ ($P Q_j = \eta_j R_j$, $Q_1,Q_2,Q_3$ pairwise anticommuting) and $x_Q = \Tr(Q\rho)$, then whenever $1 + \varepsilon x_P > 0$,
+\begin{equation}\label{eq:onecopy}
+  \bigl\|\vec{b}(\mathcal{R}_{P,\varepsilon}(\rho))\bigr\|_1 = \frac{\sum_{j=1}^3 |x_{Q_j} + \varepsilon \eta_j x_{R_j}|}{1 + \varepsilon x_P}.
+\end{equation}
+Thus $\max_{\mathcal{R}_{2\to 1}} \|\vec{b}\|_1 \le 1$ on $\PSD_4$ defines the dual slice $\mathcal{W}_2^* \cap \PSD_4$ of the $240$-ray witness cone $\mathcal{W}_2 = \operatorname{cone}\{(I_4 + \varepsilon P)(I_4 - \varepsilon_1 Q_1 - \varepsilon_2 Q_2 - \varepsilon_3 Q_3)\}$. Exhaustive exact rational enumeration in \texttt{verify\_pc872.py} (Suite~4) over all $91{,}800$ signed $\mathrm{[[4,1]]}$ and $21{,}420$ signed $\mathrm{[[4,2]]}$ codes establishes Proposition~\ref{prop:cone}, isolating the minimal-trace witness $M_{(2;2,1^8)} = 2\,II - W_A \notin \mathcal{W}_2 + \PSD_4$ with $\Tr(\rho_A(1) M_{(2;2,1^8)}) = -1 < 0$.
+
+\subsection{Proof of Theorem~\ref{thm:rhoA}}
+
+Write $4\Delta_A = 2\,ZY + A_1 + A_2$, where $A_1 = (I+Z)\otimes Z - (I-Z)\otimes X$ and $A_2 = X\otimes(I-Y) - Y\otimes(I+Y)$.
+\begin{enumerate}
+  \item[(a)] Every summand of $A_1$ anticommutes with $ZY$ on wire~$1$ and commutes on wire~$0$, while every summand of $A_2$ anticommutes with $ZY$ on wire~$0$ and commutes on wire~$1$; hence $\{2\,ZY, A_1 + A_2\} = 0$. Since $(I+Z)(I-Z) = (I-Y)(I+Y) = 0$ and $(I\pm Z)^2 = 2(I\pm Z)$, $(I\pm Y)^2 = 2(I\pm Y)$, we have $A_1^2 = A_2^2 = 4 I_4$. Expanding $\{A_1, A_2\}$ via $\{P\otimes Q, R\otimes S\} = \frac{1}{2}\{P,R\}\otimes\{Q,S\} + \frac{1}{2}[P,R]\otimes[Q,S]$ gives $2(XZ - YX) + 2(-YZ + XX) + 2(-XX + YZ) + 2(YX - XZ) = 0$. Therefore $(4\Delta_A)^2 = 12 I_4$, i.e.\ $\Delta_A^2 = \frac{3}{4} I_4$ (\texttt{deltaA\_sq}). Setting $r = \frac{\sqrt{3}}{2} s$, $\alpha(s) = \frac{\sqrt{1+r}+\sqrt{1-r}}{4}$, and $\gamma(s) = \frac{\sqrt{1+r}-\sqrt{1-r}}{2\sqrt{3}}$, $B_A(s) = \alpha(s) I_4 + \gamma(s)\Delta_A$ is Hermitian and satisfies $B_A(s)^2 = \rho_A(s)$ for all $s \in [0,1]$ (\texttt{isFactorizedPSD\_rhoA}).
+  \item[(b)] Any pure stabilizer state $|\psi\rangle\langle\psi| = \frac{1}{4}(I_4 + \varepsilon_1 G_1 + \varepsilon_2 G_2 + \varepsilon_1\varepsilon_2 G_3)$ ($G_1 G_2 = G_3$) has $\langle\psi|W_A|\psi\rangle = c_{G_1}\varepsilon_1 + c_{G_2}\varepsilon_2 + c_{G_3}\varepsilon_1\varepsilon_2$. If $ZY \in \{G_1,G_2,G_3\}$, the other two commuting Paulis lie outside $\mathrm{supp}(A_1+A_2)$, so $\langle\psi|W_A|\psi\rangle \le 2$ (equality on $6$ vertices). If $ZY \notin \{G_1,G_2,G_3\}$, all $12$ commuting pairs inside $\mathrm{supp}(A_1+A_2)$ multiply to elements of $\{ZI, IY, \pm XX, \pm YX, \pm XZ, \pm YZ\} \cap \mathrm{supp}(W_A) = \emptyset$, so at most two of $G_1,G_2,G_3$ lie in $\mathrm{supp}(A_1+A_2)$, giving $\langle\psi|W_A|\psi\rangle \le 2$ (equality on $12$ vertices). The uniform barycenter of all $18$ maximizing vertices equals $\rho_A(2/3)$, while $\Tr(W_A \rho_A(s)) = 3s$, proving $\rho_A(s) \in \STAB_2 \iff 0 \le s \le 2/3$.
+  \item[(c)] Evaluating~\eqref{eq:onecopy} on $\rho_A(s)$: for $P = ZY$, all non-$ZY$ commuters vanish ($0 \le s$); for $P \in \mathrm{supp}(A_1+A_2)$, each of the three coset pairs has exactly one support element of weight $s/4$, giving $\frac{3s/4}{1 \pm s/4} \le s$ on $[0,1]$; for $P \in \{ZI, IY, XX, YX, XZ, YZ\}$ ($x_P = 0$), $\{ZY, P\cdot ZY\}$ contributes $s/2$ and the remaining two pairs inside $\mathrm{supp}(A_1+A_2)$ have opposite sign parities, contributing $0 + s/2$, for an exact maximum $\ell_1$-norm of $s \le 1$.
+  \item[(d)] On $\rho_A(s)^{\otimes 2}$ (wires $(0,1)$ and $(2,3)$):
+    \begin{itemize}
+      \item $U_{\mathcal{C}_T}$ ($15$ gates, \texttt{isClifford\_U\_CT}, \texttt{U\_CT\_stabilizer\_\allowbreak and\_logical\_spec}) decodes $S_{\mathcal{C}_T} = \{+IIII, -ZIZI, +IZIZ, -ZZZZ, -XIXI, -YIYI, -XZXZ, -YZYZ\}$ with logicals $L_X = IXIX$, $L_Z = IZII$, and $U_{\mathcal{C}_T}^\dagger Y_0 U_{\mathcal{C}_T} = -IYIX$. Summing expectations yields $8 p_{\mathcal{C}_T}(s) = 1 + \frac{s^2}{16} - \frac{3s^2}{16} = \frac{8-s^2}{8}$, $\langle L_Z S_{\mathcal{C}_T}\rangle = \frac{s}{2}$, $\langle L_X S_{\mathcal{C}_T}\rangle = \frac{3s^2}{8}$, and $\langle (-IYIX) S_{\mathcal{C}_T}\rangle = \frac{s^2}{4}$ (or $-\frac{s^2}{4}$ for $+IYIX$), so $\|\vec{b}_{\mathcal{C}_T}(s)\|_1 = \frac{4s+5s^2}{8-s^2}$ (\texttt{rhoA\_CT\_\allowbreak exceeds\_BK\_at\_19\_20}).
+      \item $U_{\mathcal{C}_H}$ ($22$ gates, \texttt{isClifford\_U\_CH}, \texttt{U\_CH\_stabilizer\_\allowbreak and\_logical\_spec}) decodes $S_{\mathcal{C}_H} = \{+IIII, -ZIZI, -XZXZ, -YZYZ, -IYIY, +ZYZY, -XXXX, -YXYX\}$ with $L_X = ZYII$, $L_Z = ZXIZ$, and $U_{\mathcal{C}_H}^\dagger Y_0 U_{\mathcal{C}_H} = -IZIZ$. Only $IIII$ ($1$) and $+ZYZY$ ($s^2/4$) survive in $S_{\mathcal{C}_H}$ ($p_{\mathcal{C}_H}(s) = \frac{4+s^2}{32}$); $L_X S_{\mathcal{C}_H}$ sums $+ZYII$ and $+IIZY$ to $s$; $(-IZIZ) S_{\mathcal{C}_H}$ cancels four $+s^2/16$ and four $-s^2/16$ terms to $0$; and all eight terms of $L_Z S_{\mathcal{C}_H}$ equal $+s^2/16$, summing to $s^2/2$. Thus $|b_X|+|b_Z| = \frac{4s+2s^2}{4+s^2} > 1 \iff s \in (2\sqrt{2}-2, 1]$ (\texttt{rhoA\_CH\_\allowbreak planar\_gt\_one}), implying \texttt{DistillsT2Qubit} via Theorem~\ref{thm:derand}. \qed
+    \end{itemize}
+\end{enumerate}
+
+\section{Clifford Pairing on Reichardt's Ray (Proof of Theorem~\ref{thm:cl5})}
+
+For $(P_1,P_2,P_3,P_4,P_5) = (XI, YI, ZX, ZY, ZZ)$, we have $P_a^2 = I_4$, $P_a P_b = -P_b P_a$ ($a \neq b$), $(\sum_{a=1}^5 P_a)^2 = 5 I_4$ (\texttt{cl5Sum\_sq}), and $P_1 P_2 P_3 P_4 P_5 = -I_4$. Thus $T_a = P_a \otimes P_a$ ($a=1,\dots,5$) pairwise commute and satisfy $(T_1 T_2)(T_1 T_3)(T_1 T_4) = T_1^3 T_2 T_3 T_4 = +T_5$. Under $U_{S_{\mathrm{pair}}}$ ($25$ gates, \texttt{isClifford\_U\_Spair}, \texttt{U\_Spair\_stabilizer\_\allowbreak and\_logical\_spec}) with $S_{\mathrm{pair}} = \langle T_1 T_2, T_1 T_3, T_1 T_4\rangle$, $L_X = P_5 \otimes I_4$, and $L_Z = T_1$: only $I_{16}$ ($1$) and $T_5$ ($u^2$) are active in $S_{\mathrm{pair}}$ ($p_{\mathrm{pair}}(u) = \frac{1+u^2}{8}$); $P_5\otimes I_4$ and $I_4\otimes P_5$ give $b_X(u) = \frac{2u}{1+u^2}$; $T_1,T_2,T_3,T_4$ give $b_Z(u) = \frac{4u^2}{1+u^2}$; and every element of $L_Y S_{\mathrm{pair}}$ contains a pairwise factor $P_5 P_a$ of expectation $0$ ($b_Y(u) = 0$). Hence $|b_X|+|b_Z| - 1 = \frac{(3u-1)(u+1)}{1+u^2} > 0$ for all $t = 5u \in (5/3, \sqrt{5}]$ (\texttt{spair\_planar\_gap}).
+
+For Theorem~\ref{thm:cl5}(b), start at $k = 1$ with $S^{(1)} = \langle +I_0 X_1\rangle$ and $(L_X^{(1)}, L_Y^{(1)}, L_Z^{(1)}) = (P_1, P_2, P_3)$ ($z_1(u) = u$). Given $(S^{(k-1)}, L_X^{(k-1)}, L_Y^{(k-1)}, L_Z^{(k-1)})$ on blocks $2,\dots,k$, prepend block~$1$ and adjoin the commuting Hermitian generators $G_1 = (i P_3 P_5) \otimes (i L_X^{(k-1)} L_Z^{(k-1)})$ and $G_2 = (i P_4 P_5) \otimes (i L_Y^{(k-1)} L_Z^{(k-1)})$ with $L_X^{(k)} = P_1 \otimes I_4^{\otimes(k-1)}$, $L_Y^{(k)} = P_2 \otimes I_4^{\otimes(k-1)}$, and $L_Z^{(k)} = P_5 \otimes L_Z^{(k-1)}$. Since $i P_a P_b$ and $i P_1 P_a P_b = \pm P_c P_d$ ($a,b \in \{3,4,5\}$) have expectation $0$, $2^{2k-1} p_{\mathrm{succ}}^{(k)}(u) = 1$, $L_X^{(k)}$ and $L_Y^{(k)}$ retain expectation $u$, and $L_Z^{(k)} S^{(k)}$ sums $+u z_{k-1}(u)$ (from $I$), $+u^2$ (from $G_1$), $+u^2$ (from $G_2$), and $0$ (from $G_1 G_2$), proving $z_k(u) = 2u^2 + u z_{k-1}(u)$ and $z_k(1/3) = 1/3$ (\texttt{linearChainZ\_\allowbreak closed\_form}, \texttt{linearChainZ\_\allowbreak fixed\_at\_third}). \qed
+
+\section{Deterministic Derandomization and Convergence (Proof of Theorem~\ref{thm:derand})}
+
+If $\rho = B^\dagger B$, then \texttt{inputState} factors as $B_{\mathrm{in}}^\dagger B_{\mathrm{in}}$ (\texttt{isFactorizedPSD\_\allowbreak inputState}), and wire-$0$ post-selection writes $\sigma = K^\dagger K$ with $K_{\alpha b} = (B_{\mathrm{in}} U^\dagger)_{\alpha, \mathrm{out}(b)}$. Because $Q := I_2 - |T\rangle\langle T|$ satisfies $Q^\dagger = Q$ and $Q^2 = Q$ (\texttt{tMagic\_perp\_idem}), $\RePart\Tr(\sigma) - \RePart\Tr(|T\rangle\langle T|\sigma) = \RePart\Tr((KQ)^\dagger(KQ)) \ge 0$, proving $0 \le \RePart\Tr(\sigma)$ and $\RePart\Tr(|T\rangle\langle T|\sigma) \le \RePart\Tr(\sigma)$ (\texttt{extractWire0\_\allowbreak bounds\_of\_factorized}, \texttt{branchOutput\_\allowbreak trace\_bounds}). Multi-stage deterministic reductions compose into a single deterministic Clifford via block-parallel wire permutations (\texttt{isClifford\_\allowbreak wirePermMatrix}, \texttt{isClifford\_mul}). Moreover, expanding $\mathrm{inputState}(N, a, \frac{1}{M}\sum_{g=0}^{M-1} C_g \rho C_g^\dagger)$ into $M^N$ deterministic tensor-product branches $\sigma(\mathbf{g})$ and applying \texttt{exists\_deterministic\_\allowbreak assignment\_of\_avg} at $\varepsilon' = \min(\varepsilon, 1/2)$ yields a single deterministic branch $\mathbf{g}_*$ with $p(\mathbf{g}_*) > 0$ and $(1-\varepsilon)p(\mathbf{g}_*) < \RePart\Tr(|T\rangle\langle T|\sigma(\mathbf{g}_*))$.
+
+Finally, under the $22$-gate $\mathrm{[[5,1,3]]}$ decoder $U_{\mathrm{BK5}}$ (\texttt{isClifford\_U\_BK5}, \texttt{U\_BK5\_stabilizer\_\allowbreak and\_logical\_spec}), $\rho_\mu^{\otimes 5}$ maps to $p_5(\mu)\rho_{f_{\mathrm{BK}}(\mu)}$ with $p_5(\mu) = \frac{1+15\mu^4}{16}$ and $f_{\mathrm{BK}}(\mu) = \frac{10\mu^3-6\mu^5}{1+15\mu^4}$. By the exact identities (\texttt{bk5Map\_factorizations})
+\[
+  f_{\mathrm{BK}}(\mu) - \mu = \frac{\mu(7\mu^2 - 1)(1 - 3\mu^2)}{1 + 15\mu^4}, \qquad
+  \frac{1}{\sqrt{3}} - f_{\mathrm{BK}}(\mu) = \frac{(1 - \sqrt{3}\,\mu)^2\bigl(3 + 6\sqrt{3}\,\mu + 27\mu^2 + 6\sqrt{3}\,\mu^3\bigr)}{3\sqrt{3}\,(1 + 15\mu^4)},
+\]
+$f_{\mathrm{BK}}^{[r]}(\mu_0)$ increases monotonically to $1/\sqrt{3}$ for all $\mu_0 \in (1/\sqrt{7}, 1/\sqrt{3}]$ (\texttt{bk5Map\_tendsto\_\allowbreak inv\_sqrt3}). For planar states with $\max(|x|+|z|,|x|+|y|,|y|+|z|) > 1$, axis permutation, sign alignment, and $\{I_2, H\}$-twirling produce $(x_0, 0, x_0)$ with $x_0 \in (1/2, 1/\sqrt{2}]$, and two dual CNOT parity checks separated by $H$ induce $g(x) = \frac{x^2(3+x^2)}{1+2x^2+2x^4}$, which satisfies $g(x) - x = \frac{x(2x-1)(1-x-x^3)}{1+2x^2+2x^4} \ge \frac{23}{500}(2x_0 - 1) > 0$ on $[x_0, 3/5]$ and crosses $x_r > 3/5$ ($2x_r > 6/5 > 3/\sqrt{7}$) in finitely many rounds (\texttt{dualParityMap\_\allowbreak crosses\_three\_fifths}). \qed
+
+\section{Verification Scope Cross-Reference}
+
+Table~\ref{tab:verif} summarizes the division between machine-checked theorems in \texttt{lean/PC872.lean} (Lean~4.35.0 with Mathlib \texttt{v4.35.0}, \texttt{-DwarningAsError=true}, zero \texttt{sorry}) and exact $\mathbb{Q}(i)$/rational computations in \texttt{verify\_pc872.py}.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{6.5cm}}
+\toprule
+\textbf{Result Component} & \textbf{Python Verifier (\texttt{verify\_pc872.py})} & \textbf{Lean 4.35.0 (\texttt{lean/PC872.lean})} \\
+\midrule
+$n$-wire Clifford engine & \texttt{conj\_circuit\_forward}, \texttt{conj\_circuit\_backward} & \texttt{isClifford\_wirePermMatrix}, \texttt{isClifford\_\allowbreak circuitMatrix}, \texttt{conjCircuit\_spec}, \texttt{conjCircuitInv\_spec} \\
+Theorem~\ref{thm:rhoA}(a--c): $\Delta_A^2 = \frac{3}{4}I_4$, PSD root, $\STAB_2$ \& $2\to 1$ bounds & \texttt{suite1\_theorem1\_rho\_A} ($60$-vertex \& $30$-reduction checks) & \texttt{deltaA\_conjTranspose}, \texttt{deltaA\_sq}, \texttt{isFactorizedPSD\_rhoA} ($60$-vertex \& $2\to 1$ proved in \S2.2) \\
+Theorem~\ref{thm:rhoA}(d): $\mathrm{[[4,1,2]]}$ decoders $U_{\mathcal{C}_T}$ ($15$g) \& $U_{\mathcal{C}_H}$ ($22$g) & \texttt{suite1\_theorem1\_rho\_A}, $16\times 16$ $\mathbb{Q}(i)$ traces & \texttt{isClifford\_U\_CT}, \texttt{U\_CT\_stabilizer\_\allowbreak and\_logical\_spec}, \texttt{isClifford\_U\_CH}, \texttt{U\_CH\_stabilizer\_\allowbreak and\_logical\_spec}, \texttt{rhoA\_CH\_planar\_gt\_one}, \texttt{rhoA\_CT\_\allowbreak exceeds\_BK\_at\_19\_20} \\
+Theorem~\ref{thm:cl5}: $U_{S_{\mathrm{pair}}}$ ($25$g) on $\rho_{\mathrm{R}}(t)^{\otimes 2}$ \& $\mathrm{[[2k,1]]}$ chain & \texttt{suite2\_theorem2\_cl5\_ray}, $16\times 16$ $\mathbb{Q}(i)$ traces & \texttt{cl5Sum\_sq}, \texttt{isClifford\_U\_Spair}, \texttt{U\_Spair\_stabilizer\_\allowbreak and\_logical\_spec}, \texttt{spair\_planar\_gap}, \texttt{linearChainZ\_\allowbreak closed\_form}, \texttt{linearChainZ\_fixed\_at\_third} \\
+Theorem~\ref{thm:derand}: PSD bounds, derandomization, $g(x)$ \& $f_{\mathrm{BK}}(\mu)$ & \texttt{suite3\_theorem3\_\allowbreak deterministic\_distillsT} ($32\times 32$ $\mathbb{Q}(i)$ \& $3^5$ branches) & \texttt{tMagic\_perp\_idem}, \texttt{extractWire0\_\allowbreak bounds\_of\_factorized}, \texttt{branchOutput\_\allowbreak trace\_bounds}, \texttt{exists\_deterministic\_\allowbreak assignment\_of\_avg}, \texttt{isClifford\_U\_BK5}, \texttt{U\_BK5\_stabilizer\_\allowbreak and\_logical\_spec}, \texttt{dualParityMap\_\allowbreak crosses\_three\_fifths}, \texttt{bk5Map\_factorizations}, \texttt{bk5Map\_tendsto\_\allowbreak inv\_sqrt3} \\
+Proposition~\ref{prop:cone} \& negative controls & \texttt{suite4\_cone\_duality\_\allowbreak classification}, \texttt{suite5\_\allowbreak negative\_tamper\_controls} & Exhaustive $91{,}800$ $\mathrm{[[4,1]]}$ \& $21{,}420$ $\mathrm{[[4,2]]}$ rational enumerations in \texttt{verify\_pc872.py} \\
+\bottomrule
+\end{tabular}
+\caption{Verification cross-reference between \texttt{verify\_pc872.py} and \texttt{lean/PC872.lean}.}\label{tab:verif}
+\end{table}
+
+\begin{thebibliography}{16}
+\bibitem{BK05} S.~Bravyi and A.~Kitaev, \emph{Universal quantum computation with ideal Clifford gates and noisy ancillas}, Phys.\ Rev.\ A \textbf{71}, 022316 (2005); \texttt{arXiv:quant-ph/0403025}.
+\bibitem{Got99} D.~Gottesman, \emph{The Heisenberg representation of quantum computers}, in \emph{Group22: Proc.\ XXII Int.\ Colloq.\ Group Theoretical Methods in Physics}, pp.~32--43 (1999); \texttt{arXiv:quant-ph/9807006}.
+\bibitem{AG04} S.~Aaronson and D.~Gottesman, \emph{Improved simulation of stabilizer circuits}, Phys.\ Rev.\ A \textbf{70}, 052328 (2004); \texttt{arXiv:quant-ph/0406196}.
+\bibitem{Rei05} B.~W.~Reichardt, \emph{Improved magic states distillation for quantum universality}, Quantum Inf.\ Process.\ \textbf{4}, 251--264 (2005); \texttt{arXiv:quant-ph/0411036}.
+\bibitem{Rei09} B.~W.~Reichardt, \emph{Quantum universality by state distillation}, Quantum Inf.\ Comput.\ \textbf{9}, 1030--1052 (2009); \texttt{arXiv:quant-ph/0608085}.
+\bibitem{CB10} E.~T.~Campbell and D.~E.~Browne, \emph{Bound states for magic state distillation in fault-tolerant quantum computation}, Phys.\ Rev.\ Lett.\ \textbf{104}, 030503 (2010); \texttt{arXiv:0908.0836}.
+\bibitem{CB09} E.~T.~Campbell and D.~E.~Browne, \emph{On the structure of protocols for magic state distillation}, in \emph{TQC 2009}, LNCS \textbf{5906}, pp.~20--32 (Springer, 2009); \texttt{arXiv:0908.0838}.
+\bibitem{Set26} A.~Sethi, \emph{Lower bound for region of non-distillable magic states}, \texttt{arXiv:2610.37807} (2026).
+\bibitem{KEK26} J.~Kitzinger, J.~Eisert, and R.~Kunjwal, \emph{Bound magic in multi-qubit systems}, \texttt{arXiv:2611.34872} (2026).
+\bibitem{Eri26} L.~Eriksson, \emph{Exact extremal geometry of two-qubit PPT Pauli channels, Arf-invariant parity dichotomy, and irreducible even-qubit bound magic}, AIRR.SCIENCE preprint \texttt{ARR-2026-5653A5SAM19S2T7V} (2026).
+\bibitem{MH21} A.~M\"uller-Hermes, \emph{Decomposable Pauli diagonal maps and tensor squares of qubit maps}, J.\ Math.\ Phys.\ \textbf{62}, 092204 (2021); \texttt{arXiv:2006.14543}.
+\bibitem{dSZ26} N.~de~Silva and M.~Zurel, \emph{Contextuality is not sufficient for magic state distillation}, \texttt{arXiv:2612.01428} (2026).
+\bibitem{Luo26} Y.~Luo, \emph{Wigner-negative bound magic states under exact correlated catalysis}, \texttt{arXiv:2611.41046} (2026).
+\bibitem{VFGE12} V.~Veitch, C.~Ferrie, D.~Gross, and J.~Emerson, \emph{Negative quasi-probability as a resource for quantum computation}, New J.\ Phys.\ \textbf{14}, 113011 (2012).
+\bibitem{VMGE14} V.~Veitch, S.~A.~H.~Mousavian, D.~Gottesman, and J.~Emerson, \emph{The resource theory of stabilizer computation}, New J.\ Phys.\ \textbf{16}, 013009 (2014); \texttt{arXiv:1307.7171}.
+\bibitem{Lit19} D.~Litinski, \emph{Magic state distillation: not as costly as you think}, Quantum \textbf{3}, 205 (2019).
+\end{thebibliography}
+
+\end{document}
